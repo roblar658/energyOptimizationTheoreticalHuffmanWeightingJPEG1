@@ -7,6 +7,12 @@ Et komplett Python 3-prosjekt som implementerer en standard **JPEG-1 (ITU-T T.81
   * `WIN_20261107_13_21_02_Pro.jpg` (*Testbilde 1*)
   * `bilde.jpg` (*Testbilde 2*)
   * Begge lastes automatisk inn som førsteklasses fargekontekster, forhåndsvises med miniatyrbilde i sidepanelet, og inkluderes som standard i sveipet. Du kan også legge inn flere bilder i `assets/test_images/` eller laste inn via GUI.
+
+### Testbilder
+
+| Testbilde 1 (`WIN_20261107_13_21_02_Pro.jpg`) | Testbilde 2 (`bilde.jpg`) |
+| :---: | :---: |
+| ![Testbilde 1](assets/test_images/WIN_20261107_13_21_02_Pro.jpg) | ![Testbilde 2](assets/test_images/bilde.jpg) |
 * **Høykontrast-design (WCAG AAA):**
   * Eget **Høykontrast Lys**-tema (standard) og 1-klikks veksling til **Høykontrast Mørk** øverst i vinduet (oppdaterer både Tkinter-kontroller, tabeller og alle Matplotlib-grafer).
   * Eksakt WCAG 2.1 luminansberegning på hver eneste varmekart-celle sikrer maksimal kontrast mellom tall og bakgrunnsfarge.
