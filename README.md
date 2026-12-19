@@ -92,6 +92,25 @@ Generert med standardinnstillinger (`quality=75`, `YCbCr 4:2:0`, `size=224`):
 
 ---
 
+## Artikkel og konklusjon
+
+Fullstendig artikkel (PDF): [Unequal Bit-Cost Entropy Coding in JPEG-1 Using Golin-Rote Dynamic Programming Across Color Contexts](docs/IEEE_Paper_Golin_Rote_DP_in_JPEG1.pdf)
+
+Å erstatte Huffman-koding med **Golin-Rote DP** i JPEG-1 gjør det mulig å tilpasse den komprimerte bitstrømmen direkte til asymmetriske bitkostnader uten å endre rekonstruert bildekvalitet (**PSNR** er identisk for en gitt kvalitet `Q`). Vi viste at **Kraft–Gibbs A\***-heuristikken er tillatt (*admissible*) og gir eksakte løsninger på **0,4–20 ms** for typiske JPEG-alfabeter ($n = 12$ for DC, $n = 30$ for AC), og utledet den eksakte balansebetingelsen for når asymmetrisk koding slår Huffman:
+
+$$(N_1^H - N_1^G) \cdot (\alpha - 1) > \Delta N, \qquad \alpha = \frac{E_1}{E_0} > 1$$
+
+Fra et energioptimeringsperspektiv er ulik vekting av `0` og `1` mest effektivt i asymmetriske fysiske medier – som **OOK optiske/RF-lenker**, **ikke-flyktige minner** (Flash, PCM, RRAM) og **batteridrevne CMOS-bildesensornoder** – der en **13,88–16,96 %** reduksjon i vektet bitkostnad ved `1:3`-vekting (andel `0`-biter øker fra 42,8–45,3 % til 66,1–69,7 %) tydelig oppveier en moderat **4,61–7,28 %** reduksjon i rå kompresjonsrate (CR).
+
+Ulik bitvekting lønner seg når tre vilkår er oppfylt samtidig:
+1. Fysisk kostnadsasymmetri er minst $\alpha \ge 1{,}5\text{–}2$.
+2. Overførings- eller minneskrivingsenergi dominerer lokal kodeenergi ($E_{\text{tx}} \gg E_{\text{comp}}$).
+3. Kanalen tåler en moderat økning på 1–7 % i rått antall biter ($\Delta N$).
+
+På symmetriske eller strengt båndbreddebegrensede kanaler er standard **Huffman (`1:1`)** fortsatt optimal.
+
+---
+
 ## Prosjektstruktur
 
 ```text
@@ -99,6 +118,8 @@ jpeg_golin_rote_project/
 ├── main.py                              # Inngangspunkt (GUI + valgfri --cli-modus)
 ├── requirements.txt                     # Avhengigheter (numpy, matplotlib, Pillow)
 ├── README.md                            # Dokumentasjon
+├── docs/
+│   └── IEEE_Paper_Golin_Rote_DP_in_JPEG1.pdf  # Artikkel (PDF)
 ├── assets/
 │   ├── plots/                           # Genererte resultatgrafer (lyst/mørkt tema) og syntetisk oversikt
 │   └── test_images/
