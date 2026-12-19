@@ -47,6 +47,27 @@ python main.py --cli --quality 75 --size 224 --weights "3:1,2:1,1:1,1:2,1:3,1:4"
 
 ---
 
+## Resultatgrafer og visualiseringer
+
+Generert med standardinnstillinger (`quality=75`, `YCbCr 4:2:0`, `size=224`):
+
+### Kompresjonsrate og vektet besparelse
+![Kompresjonsrate og vektet besparelse](assets/plots/kompresjonsrate_og_besparelse.png)
+
+### Varmekart: Vektet kostnadsbesparelse vs. Huffman (%)
+![Varmekart for vektet kostnadsbesparelse](assets/plots/varmekart_besparelse.png)
+
+### Varmekart: Kompresjonsrate (CR)
+![Varmekart for kompresjonsrate](assets/plots/varmekart_cr.png)
+
+### Andel 0-biter og kanalvis kompresjonsrate
+![Andel 0-biter og kanaler](assets/plots/nullbiter_og_kanaler.png)
+
+### Rekonstruksjon av Testbilde 1 ($w_0=1, w_1=3$)
+![Rekonstruksjon av Testbilde 1](assets/plots/rekonstruksjon_testbilde1.png)
+
+---
+
 ## Prosjektstruktur
 
 ```text
