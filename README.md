@@ -13,6 +13,10 @@ Et komplett Python 3-prosjekt som implementerer en standard **JPEG-1 (ITU-T T.81
 | Testbilde 1 (`WIN_20261107_13_21_02_Pro.jpg`) | Testbilde 2 (`bilde.jpg`) |
 | :---: | :---: |
 | ![Testbilde 1](assets/test_images/WIN_20261107_13_21_02_Pro.jpg) | ![Testbilde 2](assets/test_images/bilde.jpg) |
+
+### Syntetiske fargekontekster
+
+![Syntetiske fargekontekster](assets/plots/syntetiske_fargekontekster.png)
 * **Høykontrast-design (WCAG AAA):**
   * Eget **Høykontrast Lys**-tema (standard) og 1-klikks veksling til **Høykontrast Mørk** øverst i vinduet (oppdaterer både Tkinter-kontroller, tabeller og alle Matplotlib-grafer).
   * Eksakt WCAG 2.1 luminansberegning på hver eneste varmekart-celle sikrer maksimal kontrast mellom tall og bakgrunnsfarge.
@@ -66,6 +70,26 @@ Generert med standardinnstillinger (`quality=75`, `YCbCr 4:2:0`, `size=224`):
 ### Rekonstruksjon av Testbilde 1 ($w_0=1, w_1=3$)
 ![Rekonstruksjon av Testbilde 1](assets/plots/rekonstruksjon_testbilde1.png)
 
+<details>
+<summary><b>Mørkt tema (Høykontrast Mørk)</b></summary>
+
+#### Kompresjonsrate og vektet besparelse (mørkt tema)
+![Kompresjonsrate og vektet besparelse (mørkt tema)](assets/plots/kompresjonsrate_og_besparelse_dark.png)
+
+#### Varmekart: Vektet kostnadsbesparelse vs. Huffman (mørkt tema)
+![Varmekart for vektet kostnadsbesparelse (mørkt tema)](assets/plots/varmekart_besparelse_dark.png)
+
+#### Varmekart: Kompresjonsrate (mørkt tema)
+![Varmekart for kompresjonsrate (mørkt tema)](assets/plots/varmekart_cr_dark.png)
+
+#### Andel 0-biter og kanalvis kompresjonsrate (mørkt tema)
+![Andel 0-biter og kanaler (mørkt tema)](assets/plots/nullbiter_og_kanaler_dark.png)
+
+#### Rekonstruksjon av Testbilde 1 (mørkt tema)
+![Rekonstruksjon av Testbilde 1 (mørkt tema)](assets/plots/rekonstruksjon_testbilde1_dark.png)
+
+</details>
+
 ---
 
 ## Prosjektstruktur
@@ -76,6 +100,7 @@ jpeg_golin_rote_project/
 ├── requirements.txt                     # Avhengigheter (numpy, matplotlib, Pillow)
 ├── README.md                            # Dokumentasjon
 ├── assets/
+│   ├── plots/                           # Genererte resultatgrafer (lyst/mørkt tema) og syntetisk oversikt
 │   └── test_images/
 │       ├── WIN_20261107_13_21_02_Pro.jpg
 │       └── bilde.jpg
