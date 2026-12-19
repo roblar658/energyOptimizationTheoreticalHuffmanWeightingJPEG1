@@ -109,6 +109,19 @@ Ulik bitvekting lønner seg når tre vilkår er oppfylt samtidig:
 
 På symmetriske eller strengt båndbreddebegrensede kanaler er standard **Huffman (`1:1`)** fortsatt optimal.
 
+### Bruksområder nevnt i artikkelen
+
+- **Optisk og RF On-Off Keying (OOK):** Optisk trådløs kommunikasjon, infrarød overføring og ultralav-effekt RF-sendere, der en `1`-bit krever aktivering av laserdiode, LED eller effektforsterker ($E_1 = P_{\text{tx}} T_b + E_{\text{base}}$), mens `0` holder senderen av ($E_0 \approx E_{\text{base}}$), som typisk gir $\alpha = E_1/E_0 \in [2, 10]$.
+- **Ikke-flyktige minner (Flash, PCM, RRAM):** Programmering av høy-/lavresistans-tilstander i faseendringsminne (PCM) og resistivt RAM (RRAM), samt skriving av `0`-biter i NAND Flash (og *wear-leveling* / levetid), der asymmetriske strømpulser og varmeutvikling gjør den ene bitverdien vesentlig dyrere.
+- **CMOS-sammenkoblinger og kapasitiv svitsjing:** Bus-kapasitanslading ($E_{\text{dyn}} = C_L V_{\text{DD}}^2$), asymmetriske pull-up/pull-down-nettverk og lekkasjestrømmer under terskelspenning.
+- **Batteridrevne trådløse kameranoder (CMOS-bildesensorer):**
+  - Viltkameraer
+  - Landbruksdroner
+  - Romsonder og fjerntliggende bildetaking
+  - Særlig gunstig i svakt lys (*Dark / Low-Key*), der kvantisering undertrykker fotonstøy og mørkestrømsstøy slik at nesten 70 % av bitstrømmen kan legges i lavenergi `0`-biter uten å svekke PSNR.
+
+**Ikke egnet for:** Symmetriske kanaler (f.eks. balansert BPSK/QPSK der $E_0 \approx E_1$), strengt båndbreddebegrensede lenker der rått antall biter er eneste begrensning, eller ultralav-effekt mikrokontrollere der DP-beregningen bruker mer energi enn den sparte overføringsenergien.
+
 ---
 
 ## Prosjektstruktur
