@@ -1,4 +1,4 @@
-"""Enhetstester for Golin-Rote DP og Huffman-referanse."""
+"""Unit tests for Golin-Rote DP and Huffman baseline."""
 
 import unittest
 import numpy as np
@@ -46,8 +46,6 @@ class TestGolinRote(unittest.TestCase):
 
         self.assertGreater(z_ratio_0, 0.65)
         self.assertLess(z_ratio_1, 0.35)
-
-        # Eksakt dekoding
         self.assertEqual(decode_symbols(bits_cheap0, gr_cheap0.decode_tree, len(syms)), syms)
         self.assertEqual(decode_symbols(bits_cheap1, gr_cheap1.decode_tree, len(syms)), syms)
 

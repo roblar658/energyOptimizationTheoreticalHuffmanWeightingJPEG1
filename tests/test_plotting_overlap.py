@@ -1,7 +1,7 @@
 """
-Automatisk layout- og kontrasttest for Matplotlib-figurene.
-Verifiserer at ingen tekst-elementer (titler, aksetekster, tick-labels, legender, varmekart-celler)
-overlapper hverandre i verken Høykontrast Lys eller Høykontrast Mørk modus.
+Automated layout and contrast tests for all Matplotlib figures.
+Verifies zero text overlaps across titles, axis labels, ticks, legends, and heatmap cells
+in both High-Contrast Light and High-Contrast Dark modes.
 """
 
 import unittest
@@ -79,29 +79,21 @@ class TestPlottingNoOverlapAndContrast(unittest.TestCase):
 
     def test_zero_text_overlap_in_all_figures_both_themes(self) -> None:
         for theme_key in ("light", "dark"):
-            # 1. Linjegraf
             fig1 = Figure(figsize=(9.8, 6.8), dpi=100)
             render_lines_figure(fig1, self.rows, theme_key=theme_key)
-            ov1 = _find_text_overlaps(fig1)
-            self.assertEqual(ov1, [], f"Overlapp i linjegraf ({theme_key}): {ov1}")
+            self.assertEqual(_find_text_overlaps(fig1), [], f"Overlap in lines chart ({theme_key})")
 
-            # 2. Varmekart
             fig2 = Figure(figsize=(9.8, 6.5), dpi=100)
             render_heatmap_figure(fig2, self.rows, HEATMAP_METRICS[0][0], theme_key=theme_key)
-            ov2 = _find_text_overlaps(fig2)
-            self.assertEqual(ov2, [], f"Overlapp i varmekart ({theme_key}): {ov2}")
+            self.assertEqual(_find_text_overlaps(fig2), [], f"Overlap in heatmap ({theme_key})")
 
-            # 3. 0/1-bitfordeling & kanaler
             fig3 = Figure(figsize=(9.8, 6.5), dpi=100)
             render_bits_channels_figure(fig3, self.rows, self.rows[0].context_label, theme_key=theme_key)
-            ov3 = _find_text_overlaps(fig3)
-            self.assertEqual(ov3, [], f"Overlapp i bit/kanal-graf ({theme_key}): {ov3}")
+            self.assertEqual(_find_text_overlaps(fig3), [], f"Overlap in bit/channel chart ({theme_key})")
 
-            # 4. Rekonstruksjon
             fig4 = Figure(figsize=(9.8, 6.0), dpi=100)
             render_reconstruction_figure(fig4, self.photo_img, self.photo_res, theme_key=theme_key)
-            ov4 = _find_text_overlaps(fig4)
-            self.assertEqual(ov4, [], f"Overlapp i rekonstruksjonsgraf ({theme_key}): {ov4}")
+            self.assertEqual(_find_text_overlaps(fig4), [], f"Overlap in reconstruction chart ({theme_key})")
 
 
 if __name__ == "__main__":

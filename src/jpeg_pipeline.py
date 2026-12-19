@@ -1,6 +1,6 @@
 """
-Standard JPEG-1 (ITU-T T.81 / ISO/IEC 10918-1 Baseline Sequential DCT) pipeline i Python 3,
-der standard Huffman-entropikoding er erstattet med Golin-Rote DP for ulike bokstavkostnader (w0, w1).
+Standard JPEG-1 (ITU-T T.81 / ISO/IEC 10918-1 Baseline Sequential DCT) pipeline in Python 3,
+replacing Huffman entropy coding with Golin-Rote DP for unequal binary letter costs (w0, w1).
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ from .golin_rote import (
     encode_symbols,
 )
 
-# Standard JPEG-1 Annex K.1 Luminans-kvantiseringstabell
+# Standard JPEG-1 Annex K.1 Luminance Quantization Table
 Q_LUMA_BASE = np.array(
     [
         [16, 11, 10, 16, 24, 40, 51, 61],
@@ -34,7 +34,7 @@ Q_LUMA_BASE = np.array(
     dtype=np.float64,
 )
 
-# Standard JPEG-1 Annex K.2 Krominans-kvantiseringstabell
+# Standard JPEG-1 Annex K.2 Chrominance Quantization Table
 Q_CHROMA_BASE = np.array(
     [
         [17, 18, 24, 47, 99, 99, 99, 99],
@@ -67,7 +67,7 @@ INV_ZIGZAG_ORDER = np.argsort(ZIGZAG_ORDER)
 
 
 def _build_dct_matrix(n: int = 8) -> np.ndarray:
-    """Forhåndsberegner ortonormal 8x8 DCT-II transformasjonsmatrise."""
+    """Precompute orthonormal 8x8 Type-II DCT matrix."""
     mat = np.zeros((n, n), dtype=np.float64)
     for k in range(n):
         alpha = np.sqrt(1.0 / n) if k == 0 else np.sqrt(2.0 / n)
@@ -82,13 +82,13 @@ COLOR_MODES = [
     "YCbCr 4:2:0",
     "YCbCr 4:2:2",
     "YCbCr 4:4:4",
-    "RGB (direkte)",
-    "Gråtone (Y)",
+    "RGB (direct)",
+    "Grayscale (Y)",
 ]
 
 
 def scale_quant_table(base_table: np.ndarray, quality: int) -> np.ndarray:
-    """Standard IJG/JPEG-1 skalering av kvantiseringstabell for kvalitet Q i [1, 100]."""
+    """Standard IJG/JPEG-1 quantization table scaling for quality Q in [1, 100]."""
     q = int(np.clip(quality, 1, 100))
     scale = (5000.0 / q) if q < 50 else (200.0 - 2.0 * q)
     scaled = np.floor((base_table * scale + 50.0) / 100.0)
@@ -132,7 +132,7 @@ def _downsample(ch: np.ndarray, mode: str) -> np.ndarray:
         return 0.5 * (ch[:, 0::2] + ch[:, 1::2])
     if mode == "4:2:0":
         return 0.25 * (ch[0::2, 0::2] + ch[0::2, 1::2] + ch[1::2, 0::2] + ch[1::2, 1::2])
-    raise ValueError(f"Ukjent undersampling: {mode}")
+    raise ValueError(f"Unknown subsampling mode: {mode}")
 
 
 def _upsample(ch: np.ndarray, target_h: int, target_w: int, mode: str) -> np.ndarray:
@@ -142,7 +142,7 @@ def _upsample(ch: np.ndarray, target_h: int, target_w: int, mode: str) -> np.nda
         return np.repeat(ch, 2, axis=1)[:target_h, :target_w]
     if mode == "4:2:0":
         return np.repeat(np.repeat(ch, 2, axis=0), 2, axis=1)[:target_h, :target_w]
-    raise ValueError(f"Ukjent undersampling: {mode}")
+    raise ValueError(f"Unknown subsampling mode: {mode}")
 
 
 def _bit_category(val: int) -> int:
@@ -150,7 +150,7 @@ def _bit_category(val: int) -> int:
 
 
 def _vli_encode(val: int, category: int) -> str:
-    """Standard JPEG-1 Variable Length Integer (VLI) binærrepresentasjon."""
+    """Standard JPEG-1 Variable Length Integer (VLI) binary representation."""
     if category == 0:
         return ""
     if val > 0:
@@ -171,7 +171,7 @@ def _vli_decode(bits: str, category: int) -> int:
 
 @dataclass
 class ChannelEncodedData:
-    """Kodet datastrøm og detaljert statistikk for én bildekanal (f.eks. Y, Cb eller Cr)."""
+    """Encoded bitstream and detailed statistics for one image channel (e.g., Y, Cb, Cr)."""
 
     name: str
     padded_shape: Tuple[int, int]
@@ -209,7 +209,7 @@ class ChannelEncodedData:
 
 @dataclass
 class JpegGolinRoteResult:
-    """Fullstendig resultat fra en JPEG-1 + Golin-Rote DP kjøring (koding + dekoding)."""
+    """Complete result from a JPEG-1 + Golin-Rote DP encode/decode run."""
 
     color_mode: str
     quality: int
@@ -435,9 +435,9 @@ def compress_and_decompress_jpeg_golin_rote(
     quality: int = 75,
     color_mode: str = "YCbCr 4:2:0",
 ) -> JpegGolinRoteResult:
-    """Kjører fullstendig JPEG-1 koding og dekoding med Golin-Rote DP for bokstavvekter (w0, w1)."""
+    """Run full JPEG-1 encoding and decoding using Golin-Rote DP for letter weights (w0, w1)."""
     if rgb_image.ndim != 3 or rgb_image.shape[2] != 3:
-        raise ValueError("Forventet et RGB-bilde med form (H, W, 3).")
+        raise ValueError("Expected an RGB image with shape (H, W, 3).")
 
     orig_h, orig_w, _ = rgb_image.shape
     q_luma = scale_quant_table(Q_LUMA_BASE, quality)
@@ -466,7 +466,7 @@ def compress_and_decompress_jpeg_golin_rote(
         channels_in["Cr"] = (cr_sub, q_chroma, raw_per_ch)
         raw_bits = orig_h * orig_w * 24
 
-    elif color_mode == "RGB (direkte)":
+    elif color_mode == "RGB (direct)":
         subsampling = "4:4:4"
         arr = rgb_image.astype(np.float64)
         r, g, b = arr[:, :, 0], arr[:, :, 1], arr[:, :, 2]
@@ -477,7 +477,7 @@ def compress_and_decompress_jpeg_golin_rote(
         channels_in["B"] = (b, q_luma, raw_per_ch)
         raw_bits = orig_h * orig_w * 24
 
-    elif color_mode == "Gråtone (Y)":
+    elif color_mode == "Grayscale (Y)":
         subsampling = "4:4:4"
         y, _, _ = rgb_to_ycbcr(rgb_image)
         planes_orig = {"Y": y}
@@ -485,7 +485,7 @@ def compress_and_decompress_jpeg_golin_rote(
         channels_in["Y"] = (y, q_luma, raw_bits)
 
     else:
-        raise ValueError(f"Ukjent fargemodus: {color_mode}")
+        raise ValueError(f"Unknown color mode: {color_mode}")
 
     encoded_channels: Dict[str, ChannelEncodedData] = {}
     decoded_planes: Dict[str, np.ndarray] = {}
@@ -507,7 +507,7 @@ def compress_and_decompress_jpeg_golin_rote(
         rec_rgb = ycbcr_to_rgb(y_rec, cb_rec, cr_rec)
         ref_for_psnr = rgb_image.astype(np.float64)
         rec_for_psnr = rec_rgb.astype(np.float64)
-    elif color_mode == "RGB (direkte)":
+    elif color_mode == "RGB (direct)":
         rec_rgb = np.stack(
             [
                 decoded_planes["R"][:orig_h, :orig_w],

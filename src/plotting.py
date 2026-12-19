@@ -1,11 +1,10 @@
 """
-Høykontrast fargetemaer (WCAG AAA-tilpasset Lys og Mørk modus) og
-overlappsfrie Matplotlib-visualiseringer for JPEG-1 + Golin-Rote DP.
+High-contrast themes (WCAG AAA-oriented Light and Dark modes) and
+overlap-free Matplotlib visualizations for JPEG-1 + Golin-Rote DP.
 """
 
 from __future__ import annotations
 
-import textwrap
 from typing import Dict, List, Sequence, Tuple
 
 import matplotlib.colors as mcolors
@@ -18,7 +17,7 @@ from .jpeg_pipeline import JpegGolinRoteResult
 
 THEMES: Dict[str, Dict[str, str]] = {
     "light": {
-        "name": "Høykontrast Lys",
+        "name": "High-Contrast Light",
         "window_bg": "#F1F5F9",
         "panel_bg": "#FFFFFF",
         "card_bg": "#F8FAFC",
@@ -51,7 +50,6 @@ THEMES: Dict[str, Dict[str, str]] = {
         "ok_fg": "#047857",
         "warn_fg": "#B45309",
         "err_fg": "#B91C1C",
-        # Matplotlib
         "fig_bg": "#FFFFFF",
         "ax_bg": "#FFFFFF",
         "grid": "#CBD5E1",
@@ -61,7 +59,7 @@ THEMES: Dict[str, Dict[str, str]] = {
         "legend_edge": "#94A3B8",
     },
     "dark": {
-        "name": "Høykontrast Mørk",
+        "name": "High-Contrast Dark",
         "window_bg": "#0B1120",
         "panel_bg": "#111827",
         "card_bg": "#1E293B",
@@ -94,7 +92,6 @@ THEMES: Dict[str, Dict[str, str]] = {
         "ok_fg": "#34D399",
         "warn_fg": "#FBBF24",
         "err_fg": "#F87171",
-        # Matplotlib
         "fig_bg": "#0F172A",
         "ax_bg": "#111827",
         "grid": "#334155",
@@ -105,51 +102,51 @@ THEMES: Dict[str, Dict[str, str]] = {
     },
 }
 
-# Fargeblind-vennlige høykontrast-linjefarger (Okabe-Ito utvidet)
+# Colorblind-friendly high-contrast line palette (extended Okabe-Ito)
 LINE_PALETTE_LIGHT = [
-    "#1D4ED8",  # Sterk blå
-    "#D97706",  # Dyp rav/oransje
-    "#059669",  # Smaragdgrønn
-    "#DC2626",  # Klar rød
-    "#7C3AED",  # Fiolett
-    "#0891B2",  # Mørk cyan
-    "#BE185D",  # Magenta
-    "#4D7C0F",  # Olivengrønn
-    "#9A3412",  # Terrakotta
-    "#334155",  # Skifer
-    "#0F766E",  # Petrol
+    "#1D4ED8",
+    "#D97706",
+    "#059669",
+    "#DC2626",
+    "#7C3AED",
+    "#0891B2",
+    "#BE185D",
+    "#4D7C0F",
+    "#9A3412",
+    "#334155",
+    "#0F766E",
 ]
 
 LINE_PALETTE_DARK = [
-    "#60A5FA",  # Lys blå
-    "#FBBF24",  # Klar gul-oransje
-    "#34D399",  # Lys smaragd
-    "#F87171",  # Klar korallrød
-    "#C084FC",  # Lys fiolett
-    "#22D3EE",  # Lys cyan
-    "#F472B6",  # Rosa
-    "#A3E635",  # Lime
-    "#FB923C",  # Oransje
-    "#E2E8F0",  # Lys skifer
-    "#2DD4BF",  # Turkis
+    "#60A5FA",
+    "#FBBF24",
+    "#34D399",
+    "#F87171",
+    "#C084FC",
+    "#22D3EE",
+    "#F472B6",
+    "#A3E635",
+    "#FB923C",
+    "#E2E8F0",
+    "#2DD4BF",
 ]
 
 MARKERS = ["o", "s", "^", "D", "v", "P", "X", "*", "h", "<", ">"]
 
 HEATMAP_METRICS: List[Tuple[str, str, str, str]] = [
-    ("Kompresjonsrate (CR)", "compression_ratio", "viridis", "{:.2f}x"),
-    ("Bits per piksel (BPP)", "bpp", "magma_r", "{:.3f}"),
-    ("Andel 0-biter i prefikskode (%)", "prefix_zero_ratio_pct", "coolwarm", "{:.1f}%"),
-    ("Vektet kostnadsbesparelse vs. Huffman (%)", "weighted_cost_saving_pct", "YlGn", "{:.1f}%"),
-    ("CR-endring vs. Huffman (%)", "cr_delta_vs_huffman_pct", "RdYlGn", "{:+.2f}%"),
+    ("Compression Ratio (CR)", "compression_ratio", "viridis", "{:.2f}x"),
+    ("Bits Per Pixel (BPP)", "bpp", "magma_r", "{:.3f}"),
+    ("Zero-Bit Share in Prefix Code (%)", "prefix_zero_ratio_pct", "coolwarm", "{:.1f}%"),
+    ("Weighted Cost Savings vs. Huffman (%)", "weighted_cost_saving_pct", "YlGn", "{:.1f}%"),
+    ("CR Change vs. Huffman (%)", "cr_delta_vs_huffman_pct", "RdYlGn", "{:+.2f}%"),
     ("PSNR (dB)", "psnr_db", "cividis", "{:.1f}"),
 ]
 
 
 def wcag_contrast_text_color(rgba: Tuple[float, float, float, float]) -> str:
     """
-    Velger rent sort (#000000) eller rent hvitt (#FFFFFF) for maksimal
-    WCAG 2.1 kontrast mot en gitt RGBA-bakgrunnsfarge.
+    Select pure black (#000000) or pure white (#FFFFFF) for maximum
+    WCAG 2.1 contrast ratio against a given RGBA background color.
     """
     def _lin(c: float) -> float:
         return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
@@ -172,18 +169,12 @@ def _style_axis(ax: plt.Axes, theme: Dict[str, str]) -> None:
     ax.grid(True, color=theme["grid"], linestyle="--", linewidth=0.8, alpha=0.85)
 
 
-def _wrap_label(text: str, width: int = 20) -> str:
-    if len(text) <= width:
-        return text
-    return textwrap.fill(text, width=width, break_long_words=True)
-
-
 def render_lines_figure(
     fig: Figure,
     rows: Sequence[ExperimentRow],
     theme_key: str = "light",
 ) -> None:
-    """Tegner fane 1: Kompresjonsrate (CR) og vektet besparelse mot 0/1-vekting uten overlapp."""
+    """Render Tab 1: Compression Ratio (CR) and weighted cost savings vs. 0/1 weights."""
     theme = THEMES[theme_key]
     palette = LINE_PALETTE_LIGHT if theme_key == "light" else LINE_PALETTE_DARK
     fig.clear()
@@ -192,7 +183,7 @@ def render_lines_figure(
     if not rows:
         ax = fig.add_subplot(111)
         ax.set_facecolor(theme["ax_bg"])
-        ax.text(0.5, 0.5, "Ingen eksperimentdata ennå.", ha="center", va="center", color=theme["fg"], fontsize=12)
+        ax.text(0.5, 0.5, "No experiment data yet.", ha="center", va="center", color=theme["fg"], fontsize=12)
         ax.axis("off")
         return
 
@@ -200,7 +191,6 @@ def render_lines_figure(
     contexts = list(dict.fromkeys((r.context_label, r.context_short) for r in rows))
     x_idx = np.arange(len(weight_labels))
 
-    # Bruk GridSpec med rikelig plass til venstre og en dedikert bunn-legend uten kollisjon
     gs = fig.add_gridspec(2, 1, left=0.09, right=0.97, top=0.93, bottom=0.22, hspace=0.34)
     ax1 = fig.add_subplot(gs[0, 0])
     ax2 = fig.add_subplot(gs[1, 0], sharex=ax1)
@@ -216,7 +206,7 @@ def render_lines_figure(
         sav_vals = [sub[w].weighted_cost_saving_pct if w in sub else np.nan for w in weight_labels]
         color = palette[i % len(palette)]
         marker = MARKERS[i % len(MARKERS)]
-        lw = 2.4 if ctx_short.startswith("Testbilde") else 1.9
+        lw = 2.4 if ctx_short.startswith("Test Image") else 1.9
         line, = ax1.plot(
             x_idx, cr_vals, marker=marker, linewidth=lw, markersize=6.0,
             color=color, label=ctx_short,
@@ -237,19 +227,18 @@ def render_lines_figure(
         handles.append(ref_line)
         labels.append("Huffman (1:1)")
 
-    ax1.set_title("Kompresjonsrate (CR) opp mot 0/1-vekting for ulike fargekontekster", fontweight="bold", fontsize=11, pad=8)
-    ax1.set_ylabel("Kompresjonsrate (CR)", fontweight="bold", fontsize=9.5)
+    ax1.set_title("Compression Ratio (CR) vs. Binary Bit Weights Across Color Contexts", fontweight="bold", fontsize=11, pad=8)
+    ax1.set_ylabel("Compression Ratio (CR)", fontweight="bold", fontsize=9.5)
     plt.setp(ax1.get_xticklabels(), visible=False)
 
-    ax2.set_title("Vektet kostnadsbesparelse med Golin-Rote DP mot standard Huffman (%)", fontweight="bold", fontsize=11, pad=8)
-    ax2.set_ylabel("Spart vektkost (%)", fontweight="bold", fontsize=9.5)
-    ax2.set_xlabel("Bokstavvekting w0 : w1  (kostnad for '0' : kostnad for '1')", fontweight="bold", fontsize=9.5, labelpad=6)
+    ax2.set_title("Weighted Prefix-Cost Savings of Golin-Rote DP over Standard Huffman (%)", fontweight="bold", fontsize=11, pad=8)
+    ax2.set_ylabel("Weighted Savings (%)", fontweight="bold", fontsize=9.5)
+    ax2.set_xlabel("Letter Cost Ratio w0 : w1  (Cost of '0' : Cost of '1')", fontweight="bold", fontsize=9.5, labelpad=6)
     ax2.set_xticks(x_idx)
     rot = 25 if len(weight_labels) > 9 else 0
     ax2.set_xticklabels(weight_labels, rotation=rot, ha="right" if rot else "center", fontweight="bold")
     ax2.axhline(0.0, color=theme["ref_line"], linewidth=1.0, alpha=0.7)
 
-    # Felles fler-kolonne legend pent plassert under x-aksen -> 0% risiko for overlapp
     ncol = min(4, max(2, (len(labels) + 2) // 3))
     leg = fig.legend(
         handles,
@@ -274,7 +263,7 @@ def render_heatmap_figure(
     chosen_metric_label: str,
     theme_key: str = "light",
 ) -> None:
-    """Tegner fane 2: 2D-varmekart med eksakt WCAG-kontrast på hver eneste celle og null overlapp."""
+    """Render Tab 2: 2D Heatmap with exact WCAG contrast per cell and zero text overlap."""
     theme = THEMES[theme_key]
     fig.clear()
     fig.patch.set_facecolor(theme["fig_bg"])
@@ -282,7 +271,7 @@ def render_heatmap_figure(
     if not rows:
         ax = fig.add_subplot(111)
         ax.set_facecolor(theme["ax_bg"])
-        ax.text(0.5, 0.5, "Ingen eksperimentdata ennå.", ha="center", va="center", color=theme["fg"], fontsize=12)
+        ax.text(0.5, 0.5, "No experiment data yet.", ha="center", va="center", color=theme["fg"], fontsize=12)
         ax.axis("off")
         return
 
@@ -301,7 +290,6 @@ def render_heatmap_figure(
             if (ctx_label, w) in lookup:
                 mat[i, j] = lookup[(ctx_label, w)]
 
-    # Dynamisk venstremarg basert på lengste kortnavn
     y_labels = [short for _, short in contexts]
     max_lbl_len = max((len(s) for s in y_labels), default=10)
     left_margin = min(0.28, max(0.16, 0.08 + max_lbl_len * 0.0085))
@@ -330,21 +318,19 @@ def render_heatmap_figure(
     ax.set_xticklabels(weight_labels, rotation=rot, ha="right" if rot else "center", fontweight="bold", fontsize=9.2, color=theme["fg"])
     ax.set_yticks(np.arange(n_rows))
     ax.set_yticklabels(y_labels, fontweight="bold", fontsize=9.2, color=theme["fg"])
-    ax.set_xlabel("Bokstavvekting w0 : w1", fontweight="bold", fontsize=10, color=theme["fg"], labelpad=8)
-    ax.set_ylabel("Fargekontekst", fontweight="bold", fontsize=10, color=theme["fg"], labelpad=8)
-    ax.set_title(f"Varmekart: {title}", fontweight="bold", fontsize=11.5, color=theme["fg"], pad=12)
+    ax.set_xlabel("Letter Cost Ratio w0 : w1", fontweight="bold", fontsize=10, color=theme["fg"], labelpad=8)
+    ax.set_ylabel("Color Context", fontweight="bold", fontsize=10, color=theme["fg"], labelpad=8)
+    ax.set_title(f"Heatmap: {title}", fontweight="bold", fontsize=11.5, color=theme["fg"], pad=12)
 
     for spine in ax.spines.values():
         spine.set_color(theme["spine"])
         spine.set_linewidth(1.1)
 
-    # Tynne celle-skillelinjer for sylskarp lesbarhet
     ax.set_xticks(np.arange(-0.5, n_cols, 1), minor=True)
     ax.set_yticks(np.arange(-0.5, n_rows, 1), minor=True)
     ax.grid(which="minor", color=theme["fig_bg"], linestyle="-", linewidth=1.2)
     ax.tick_params(which="minor", bottom=False, left=False)
 
-    # Tilpass tekststørrelse i cellene til antall rader/kolonner for 0% overlapp
     cell_fs = 9.0 if (n_rows <= 10 and n_cols <= 8) else (8.0 if (n_rows <= 12 and n_cols <= 10) else 7.2)
     for i in range(n_rows):
         for j in range(n_cols):
@@ -365,7 +351,7 @@ def render_bits_channels_figure(
     selected_ctx_label: str,
     theme_key: str = "light",
 ) -> None:
-    """Tegner fane 3: Andel 0-biter per fargekontekst (øverst) og kanalvis CR (nederst)."""
+    """Render Tab 3: Zero-bit ratio per context (top) and per-channel CR (bottom)."""
     theme = THEMES[theme_key]
     palette = LINE_PALETTE_LIGHT if theme_key == "light" else LINE_PALETTE_DARK
     fig.clear()
@@ -374,7 +360,7 @@ def render_bits_channels_figure(
     if not rows:
         ax = fig.add_subplot(111)
         ax.set_facecolor(theme["ax_bg"])
-        ax.text(0.5, 0.5, "Ingen eksperimentdata ennå.", ha="center", va="center", color=theme["fg"], fontsize=12)
+        ax.text(0.5, 0.5, "No experiment data yet.", ha="center", va="center", color=theme["fg"], fontsize=12)
         ax.axis("off")
         return
 
@@ -395,10 +381,10 @@ def render_bits_channels_figure(
         marker = MARKERS[i % len(MARKERS)]
         ax1.plot(x_idx, z_vals, marker=marker, linewidth=2.0, markersize=5.5, label=ctx_short, color=color)
 
-    ax1.axhline(50.0, color=theme["ref_line"], linestyle="--", linewidth=1.3, label="50% balanse")
+    ax1.axhline(50.0, color=theme["ref_line"], linestyle="--", linewidth=1.3, label="50% Balance")
     ax1.set_ylim(0, 100)
-    ax1.set_ylabel("Andel 0-biter (%)", fontweight="bold", fontsize=9.5)
-    ax1.set_title("Tilpasning av 0-bit-andel i Golin-Rote prefikskode ved ulik vekting", fontweight="bold", fontsize=10.8, pad=8)
+    ax1.set_ylabel("Zero-Bit Share (%)", fontweight="bold", fontsize=9.5)
+    ax1.set_title("Zero-Bit Ratio Adaptation in Golin-Rote Prefix Codes Across Weights", fontweight="bold", fontsize=10.8, pad=8)
     plt.setp(ax1.get_xticklabels(), visible=False)
     leg1 = ax1.legend(
         loc="upper left", bbox_to_anchor=(1.02, 1.02),
@@ -426,12 +412,12 @@ def render_bits_channels_figure(
                 x_idx, vals,
                 marker=ch_markers.get(ch, "^"),
                 linewidth=2.3, markersize=6.2,
-                label=f"Kanal {ch}",
+                label=f"Channel {ch}",
                 color=ch_colors.get(ch, theme["accent"]),
             )
-        ax2.set_title(f"Kanalvis kompresjonsrate (Y / Cb / Cr) for «{sel_short}»", fontweight="bold", fontsize=10.8, pad=8)
-        ax2.set_ylabel("Kanal-CR", fontweight="bold", fontsize=9.5)
-        ax2.set_xlabel("Bokstavvekting w0 : w1", fontweight="bold", fontsize=9.5, labelpad=6)
+        ax2.set_title(f'Per-Channel Compression Ratio (Y / Cb / Cr) for "{sel_short}"', fontweight="bold", fontsize=10.8, pad=8)
+        ax2.set_ylabel("Channel CR", fontweight="bold", fontsize=9.5)
+        ax2.set_xlabel("Letter Cost Ratio w0 : w1", fontweight="bold", fontsize=9.5, labelpad=6)
         ax2.set_xticks(x_idx)
         rot = 25 if len(weight_labels) > 9 else 0
         ax2.set_xticklabels(weight_labels, rotation=rot, ha="right" if rot else "center", fontweight="bold")
@@ -450,7 +436,7 @@ def render_reconstruction_figure(
     res: JpegGolinRoteResult | None,
     theme_key: str = "light",
 ) -> None:
-    """Tegner fane 4: Original, rekonstruert bilde, 5x feilkart og kanalplaner med rene titler."""
+    """Render Tab 4: Original, reconstructed image, 5x error map, and channel planes."""
     theme = THEMES[theme_key]
     fig.clear()
     fig.patch.set_facecolor(theme["fig_bg"])
@@ -458,7 +444,7 @@ def render_reconstruction_figure(
     if orig_rgb is None or res is None:
         ax = fig.add_subplot(111)
         ax.set_facecolor(theme["ax_bg"])
-        ax.text(0.5, 0.5, "Kjør en enkeltkomprimering for å inspisere bildet.", ha="center", va="center", color=theme["fg"], fontsize=12)
+        ax.text(0.5, 0.5, "Run a single compression to inspect the image.", ha="center", va="center", color=theme["fg"], fontsize=12)
         ax.axis("off")
         return
 
@@ -476,7 +462,7 @@ def render_reconstruction_figure(
             sp.set_linewidth(1.0)
 
     axes[0, 0].imshow(orig_rgb)
-    _frame_img_ax(axes[0, 0], f"Originalbilde ({orig_rgb.shape[1]}×{orig_rgb.shape[0]})")
+    _frame_img_ax(axes[0, 0], f"Original Image ({orig_rgb.shape[1]}x{orig_rgb.shape[0]})")
 
     axes[0, 1].imshow(res.reconstructed_rgb)
     _frame_img_ax(axes[0, 1], f"JPEG-1 + Golin-Rote ({w_lbl})\nPSNR = {res.psnr_db:.2f} dB")
@@ -484,7 +470,7 @@ def render_reconstruction_figure(
     diff = np.abs(orig_rgb.astype(np.float64) - res.reconstructed_rgb.astype(np.float64))
     diff_vis = np.clip(diff * 5.0, 0, 255).astype(np.uint8)
     axes[0, 2].imshow(diff_vis)
-    _frame_img_ax(axes[0, 2], f"Feilkart (|Orig - Rek| × 5)\nMSE = {res.mse:.2f}")
+    _frame_img_ax(axes[0, 2], f"Error Map (|Orig - Rec| x 5)\nMSE = {res.mse:.2f}")
 
     plane_items = list(res.channel_planes_orig.items())
     cmaps = {"Y": "gray", "Cb": "coolwarm", "Cr": "coolwarm", "R": "Reds", "G": "Greens", "B": "Blues"}
@@ -495,7 +481,7 @@ def render_reconstruction_figure(
             ch_data = res.channels[ch_name]
             ax.imshow(plane, cmap=cmaps.get(ch_name, "gray"), vmin=0, vmax=255)
             z_pct = (ch_data.prefix_zeros / max(1, ch_data.prefix_zeros + ch_data.prefix_ones)) * 100.0
-            _frame_img_ax(ax, f"Kanal {ch_name}\nCR: {ch_data.compression_ratio:.2f}x | 0-bit: {z_pct:.1f}%")
+            _frame_img_ax(ax, f"Channel {ch_name}\nCR: {ch_data.compression_ratio:.2f}x | 0-bits: {z_pct:.1f}%")
         else:
             ax.set_facecolor(theme["fig_bg"])
             ax.axis("off")

@@ -1,6 +1,6 @@
 """
-Eksperimentmotor for systematisk sammenligning av ulike fargekontekster,
-fargeromsmodi og (w0, w1)-vekting av 0- og 1-biter i JPEG-1 + Golin-Rote DP.
+Experiment engine for systematic sweeps across color contexts, color space modes,
+and binary letter cost pairs (w0, w1) in JPEG-1 + Golin-Rote DP.
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ DEFAULT_WEIGHT_PAIRS: List[Tuple[float, float]] = [
 
 
 def parse_weight_pairs(text: str) -> List[Tuple[float, float]]:
-    """Parser en tekststreng av vektpar, f.eks. '3:1, 2:1, 1:1, 1:2, 1:3, 1:4'."""
+    """Parse a comma-separated string of weight pairs, e.g. '3:1, 2:1, 1:1, 1:2, 1:3, 1:4'."""
     pairs: List[Tuple[float, float]] = []
     for raw_item in text.replace(";", ",").split(","):
         item = raw_item.strip()
@@ -37,14 +37,14 @@ def parse_weight_pairs(text: str) -> List[Tuple[float, float]]:
         sep = ":" if ":" in item else "/"
         parts = item.split(sep)
         if len(parts) != 2:
-            raise ValueError(f"Ugyldig vektpar '{item}'. Bruk formatet 'w0:w1', f.eks. '1:3'.")
+            raise ValueError(f"Invalid weight pair '{item}'. Use format 'w0:w1', e.g. '1:3'.")
         w0 = float(parts[0].strip())
         w1 = float(parts[1].strip())
         if w0 <= 0 or w1 <= 0:
-            raise ValueError(f"Vekter må være > 0, fikk '{item}'.")
+            raise ValueError(f"Weights must be > 0, got '{item}'.")
         pairs.append((w0, w1))
     if not pairs:
-        raise ValueError("Minst ett vektpar må oppgis.")
+        raise ValueError("At least one weight pair must be provided.")
     return pairs
 
 
@@ -56,7 +56,7 @@ def format_weight_label(w0: float, w1: float) -> str:
 
 @dataclass
 class ExperimentRow:
-    """Én datapunkt-rad fra (Fargekontekst x Vekting)-eksperimentet."""
+    """Single data row from a (Color Context x Weighting) sweep."""
 
     context_key: str
     context_label: str
@@ -101,8 +101,8 @@ def run_context_weight_sweep(
     for key in context_keys:
         if key == "__custom__" and custom_image is not None:
             cname, arr = custom_image
-            short_c = f"Eget ({Path(cname).stem[:10]})"
-            images.append(("__custom__", f"Eget bilde ({cname})", short_c, arr))
+            short_c = f"Custom ({Path(cname).stem[:10]})"
+            images.append(("__custom__", f"Custom Image ({cname})", short_c, arr))
         elif key in COLOR_CONTEXT_MAP:
             spec = COLOR_CONTEXT_MAP[key]
             images.append((key, spec.name, spec.short_name, generate_color_context(key, size=image_size)))
@@ -115,7 +115,7 @@ def run_context_weight_sweep(
         for w0, w1 in weight_pairs:
             w_lbl = format_weight_label(w0, w1)
             if progress_cb is not None:
-                progress_cb(done, total_jobs, f"Kjører {ctx_short} | vekt {w_lbl} ({done + 1}/{total_jobs})...")
+                progress_cb(done, total_jobs, f"Running {ctx_short} | weights {w_lbl} ({done + 1}/{total_jobs})...")
             res = compress_and_decompress_jpeg_golin_rote(
                 rgb_image=img,
                 w0=w0,
@@ -126,7 +126,7 @@ def run_context_weight_sweep(
             rows.append(_result_to_row(ctx_key, ctx_label, ctx_short, res))
             done += 1
             if progress_cb is not None:
-                progress_cb(done, total_jobs, f"Ferdig {ctx_short} | vekt {w_lbl} ({done}/{total_jobs})")
+                progress_cb(done, total_jobs, f"Finished {ctx_short} | weights {w_lbl} ({done}/{total_jobs})")
 
     return rows
 
@@ -147,7 +147,7 @@ def run_colormode_weight_sweep(
         for w0, w1 in weight_pairs:
             w_lbl = format_weight_label(w0, w1)
             if progress_cb is not None:
-                progress_cb(done, total_jobs, f"Kjører {cm} ({image_label}) | vekt {w_lbl} ({done + 1}/{total_jobs})...")
+                progress_cb(done, total_jobs, f"Running {cm} ({image_label}) | weights {w_lbl} ({done + 1}/{total_jobs})...")
             res = compress_and_decompress_jpeg_golin_rote(
                 rgb_image=image,
                 w0=w0,
@@ -158,7 +158,7 @@ def run_colormode_weight_sweep(
             rows.append(_result_to_row(cm, cm, cm, res))
             done += 1
             if progress_cb is not None:
-                progress_cb(done, total_jobs, f"Ferdig {cm} | vekt {w_lbl} ({done}/{total_jobs})")
+                progress_cb(done, total_jobs, f"Finished {cm} | weights {w_lbl} ({done}/{total_jobs})")
 
     return rows
 
@@ -202,7 +202,7 @@ def _result_to_row(ctx_key: str, ctx_label: str, ctx_short: str, res: JpegGolinR
 
 
 def export_rows_to_csv(rows: Sequence[ExperimentRow], filepath: str | Path) -> None:
-    """Eksporterer eksperimenttabellen til en CSV-fil."""
+    """Export the experiment table to a CSV file."""
     path = Path(filepath)
     fieldnames = [
         "context_label",

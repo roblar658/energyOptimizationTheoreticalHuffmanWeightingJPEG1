@@ -1,6 +1,7 @@
 """
-Generatorer for ulike fargekontekster (både innebygde ekte testbilder i
-assets/test_images/ og 8 syntetiske testscener) samt innlasting av egne bilder.
+Color-context generators (both bundled real test photos in assets/test_images/
+and 8 synthetic test scenes with distinct luminance/chrominance distributions)
+plus custom user image loading.
 """
 
 from __future__ import annotations
@@ -28,7 +29,7 @@ class ColorContextSpec:
 
 
 def _discover_bundled_test_images() -> List[ColorContextSpec]:
-    """Finner og registrerer ekte testbilder i assets/test_images/."""
+    """Discover and register real test photos stored in assets/test_images/."""
     specs: List[ColorContextSpec] = []
     if not TEST_IMAGES_DIR.exists():
         return specs
@@ -36,15 +37,15 @@ def _discover_bundled_test_images() -> List[ColorContextSpec]:
     known_meta = {
         "WIN_20261107_13_21_02_Pro.jpg": (
             "photo_win_20261107",
-            "Testbilde 1 (WIN_20261107)",
-            "Testbilde 1",
-            "Ekte testbilde (WIN_20261107_13_21_02_Pro.jpg): kjøligere lys, lys vegg og mørk genser.",
+            "Test Image 1 (WIN_20261107)",
+            "Test Image 1",
+            "Real test photo (WIN_20261107_13_21_02_Pro.jpg): cool lighting, bright wall, dark sweater.",
         ),
         "bilde.jpg": (
             "photo_bilde",
-            "Testbilde 2 (bilde.jpg)",
-            "Testbilde 2",
-            "Ekte testbilde (bilde.jpg): varmere rombelysning, hudtoner og mørk bakgrunn/gardin.",
+            "Test Image 2 (bilde.jpg)",
+            "Test Image 2",
+            "Real test photo (bilde.jpg): warmer indoor lighting, skin tones, and dark curtain background.",
         ),
     }
 
@@ -52,7 +53,6 @@ def _discover_bundled_test_images() -> List[ColorContextSpec]:
         p for p in TEST_IMAGES_DIR.iterdir()
         if p.is_file() and p.suffix.lower() in SUPPORTED_IMAGE_EXTS
     )
-    # Sørg for stabil rekkefølge med de to kjente testbildene først
     ordered: List[Path] = []
     for preferred in ("WIN_20261107_13_21_02_Pro.jpg", "bilde.jpg"):
         for f in files:
@@ -69,9 +69,9 @@ def _discover_bundled_test_images() -> List[ColorContextSpec]:
         else:
             stem_clean = "".join(ch if ch.isalnum() else "_" for ch in fpath.stem.lower()).strip("_")
             key = f"photo_{stem_clean or extra_idx}"
-            short_name = f"Testbilde {extra_idx}"
-            name = f"Testbilde {extra_idx} ({fpath.stem[:14]})"
-            desc = f"Ekte testbilde lastet fra assets/test_images/{fpath.name}."
+            short_name = f"Test Image {extra_idx}"
+            name = f"Test Image {extra_idx} ({fpath.stem[:14]})"
+            desc = f"Real test photo loaded from assets/test_images/{fpath.name}."
             extra_idx += 1
         specs.append(
             ColorContextSpec(
@@ -89,51 +89,51 @@ def _discover_bundled_test_images() -> List[ColorContextSpec]:
 SYNTHETIC_CONTEXT_SPECS: List[ColorContextSpec] = [
     ColorContextSpec(
         key="natural",
-        name="Naturlig (Balansert)",
-        short_name="Naturlig",
-        description="Balansert luminans og krominans med myke gradienter og moderat tekstur.",
+        name="Natural (Balanced)",
+        short_name="Natural",
+        description="Balanced luminance and chrominance with smooth gradients and moderate texture.",
     ),
     ColorContextSpec(
         key="high_chroma",
-        name="Høy krominans (Fargerik)",
-        short_name="Høy krominans",
-        description="Sterke, mettede fargeoverganger med høy energi i både Cb- og Cr-kanalene.",
+        name="High Chroma (Colorful)",
+        short_name="High Chroma",
+        description="Strong, saturated color transitions with high energy in both Cb and Cr channels.",
     ),
     ColorContextSpec(
         key="dark_low_key",
-        name="Mørk (Lav-key)",
-        short_name="Mørk (Lav-key)",
-        description="Mørk scene med lav gjennomsnittlig luminans (Y) og dempede fargetoner.",
+        name="Dark (Low-Key)",
+        short_name="Dark (Low-Key)",
+        description="Dark scene with low average luminance (Y) and subdued color highlights.",
     ),
     ColorContextSpec(
         key="bright_high_key",
-        name="Lys (Høy-key)",
-        short_name="Lys (Høy-key)",
-        description="Lys pastellscene med høy luminans og myke overganger.",
+        name="Bright (High-Key)",
+        short_name="Bright (High-Key)",
+        description="Bright pastel scene with high luminance and smooth spatial transitions.",
     ),
     ColorContextSpec(
         key="warm_cr",
-        name="Varm (Rød/Oransje - Cr)",
-        short_name="Varm (Cr)",
-        description="Rød- og oransjedominert fargekontekst med høy Cr-energi og lav Cb-varians.",
+        name="Warm (Red/Orange - Cr)",
+        short_name="Warm (Cr)",
+        description="Red/orange-dominated color context with high Cr energy and low Cb variance.",
     ),
     ColorContextSpec(
         key="cool_cb",
-        name="Kald (Blå/Cyan - Cb)",
-        short_name="Kald (Cb)",
-        description="Blå- og cyandominert fargekontekst med høy Cb-energi og lav Cr-varians.",
+        name="Cool (Blue/Cyan - Cb)",
+        short_name="Cool (Cb)",
+        description="Blue/cyan-dominated color context with high Cb energy and low Cr variance.",
     ),
     ColorContextSpec(
         key="monochrome",
-        name="Monokrom (Lav metning)",
-        short_name="Monokrom",
-        description="Akromatisk bilde (R=G=B) med rik Y-tekstur og null krominansvarians.",
+        name="Monochrome (Achromatic)",
+        short_name="Monochrome",
+        description="Achromatic image (R=G=B) with rich Y texture and zero chrominance variance.",
     ),
     ColorContextSpec(
         key="high_texture",
-        name="Høy tekstur (Kanter)",
-        short_name="Høy tekstur",
-        description="Skarpe geometriske kanter, sjakkmønster og høyfrekvente detaljer.",
+        name="High Texture (Edges)",
+        short_name="High Texture",
+        description="Sharp geometric edges, checkerboard patterns, and high-frequency detail.",
     ),
 ]
 
@@ -149,8 +149,8 @@ def _to_uint8_rgb(r: np.ndarray, g: np.ndarray, b: np.ndarray) -> np.ndarray:
 
 def load_custom_image(filepath: str | Path, max_size: int = 384) -> Tuple[np.ndarray, str]:
     """
-    Laster et valgfritt bilde (PNG/JPG/BMP/TIFF) som RGB uint8 numpy-array.
-    Skalerer proporsjonalt ned dersom lengste side overstiger max_size.
+    Load any image (PNG/JPG/BMP/TIFF) as an RGB uint8 NumPy array.
+    Proportionally resizes if the longest dimension exceeds max_size.
     """
     path = Path(filepath)
     with Image.open(path) as im:
@@ -167,9 +167,8 @@ def load_custom_image(filepath: str | Path, max_size: int = 384) -> Tuple[np.nda
 
 def generate_color_context(key: str, size: int = 256, seed: int = 42) -> np.ndarray:
     """
-    Returnerer et RGB uint8-bilde for valgt fargekontekst.
-    For innebygde ekte testbilder lastes filen fra assets/test_images/ og skaleres
-    proporsjonalt til maks lengde = max(size, 224) (eller size hvis spesifisert).
+    Return an RGB uint8 image for the selected color context.
+    Bundled real test images are loaded from assets/test_images/ and proportionally resized.
     """
     spec = COLOR_CONTEXT_MAP.get(key)
     if spec is not None and spec.is_photo and spec.image_path is not None:
@@ -252,4 +251,4 @@ def generate_color_context(key: str, size: int = 256, seed: int = 42) -> np.ndar
         b = 40 + stripes * 0.6 + diag * 0.9 + noise
         return _to_uint8_rgb(r, g, b)
 
-    raise ValueError(f"Ukjent fargekontekst: {key}")
+    raise ValueError(f"Unknown color context: {key}")

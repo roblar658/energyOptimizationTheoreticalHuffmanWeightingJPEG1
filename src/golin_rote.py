@@ -2,7 +2,7 @@
 Golin-Rote (1998) Dynamic Programming for Optimal Prefix-Free Binary Codes
 with Unequal Letter Costs (w0, w1), plus Standard Huffman Baseline.
 
-Referanse:
+Reference:
     M. J. Golin & G. Rote (1998), "A Dynamic Programming Algorithm for
     Constructing Optimal Prefix-Free Codes with Unequal Letter Costs",
     IEEE Transactions on Information Theory, Vol. 44, No. 5, pp. 1770-1781.
@@ -19,7 +19,7 @@ from typing import Any, Dict, Iterable, List, Sequence, Tuple
 
 @dataclass
 class CodebookResult:
-    """Resultat fra konstruksjon av prefiksfri kodebok."""
+    """Result from prefix-free codebook construction."""
 
     codebook: Dict[Any, str]
     decode_tree: Dict[str, Any]
@@ -35,11 +35,11 @@ class CodebookResult:
 
 def rationalize_weights(w0: float, w1: float, max_denom: int = 8) -> Tuple[int, int]:
     """
-    Konverterer positive flyttalls- eller heltallsvekter (w0, w1) til
-    reduserte positive heltall (c0, c1) for Golin-Rote DP.
+    Convert positive float or integer weights (w0, w1) into reduced positive
+    coprime integers (c0, c1) for Golin-Rote DP.
     """
     if w0 <= 0 or w1 <= 0:
-        raise ValueError(f"Vektene w0 og w1 må være strengt positive, fikk ({w0}, {w1}).")
+        raise ValueError(f"Weights w0 and w1 must be strictly positive, got ({w0}, {w1}).")
 
     if abs(w0 - round(w0)) < 1e-9 and abs(w1 - round(w1)) < 1e-9:
         c0, c1 = int(round(w0)), int(round(w1))
@@ -53,7 +53,7 @@ def rationalize_weights(w0: float, w1: float, max_denom: int = 8) -> Tuple[int, 
 
 
 def find_kraft_root(a: int, b: int) -> float:
-    """Finner den unike roten rho > 1 av den generaliserte Kraft-ligningen rho^(-a) + rho^(-b) = 1."""
+    """Find the unique root rho > 1 of the generalized Kraft equation rho^(-a) + rho^(-b) = 1."""
     lo, hi = 1.0, 2.0
     for _ in range(100):
         mid = 0.5 * (lo + hi)
@@ -65,7 +65,7 @@ def find_kraft_root(a: int, b: int) -> float:
 
 
 def verify_prefix_free(codebook: Dict[Any, str]) -> bool:
-    """Verifiserer at ingen kodeord er et prefiks av et annet kodeord."""
+    """Verify that no codeword is a prefix of another codeword."""
     codes = sorted(codebook.values())
     for i in range(len(codes) - 1):
         if codes[i + 1].startswith(codes[i]):
@@ -74,7 +74,7 @@ def verify_prefix_free(codebook: Dict[Any, str]) -> bool:
 
 
 def build_decode_tree(codebook: Dict[Any, str]) -> Dict[str, Any]:
-    """Bygger et binært oppslagstre for rask prefiksfri dekoding."""
+    """Build a binary trie for fast prefix-free decoding."""
     root: Dict[str, Any] = {}
     for sym, code in codebook.items():
         node = root
@@ -88,8 +88,8 @@ def build_decode_tree(codebook: Dict[Any, str]) -> Dict[str, Any]:
 
 def build_huffman_codebook(freq_map: Dict[Any, int]) -> CodebookResult:
     """
-    Standard binær Huffman-koding (tilsvarende like bokstavkostnader w0 = w1 = 1).
-    Brukes som referanse (baseline) mot Golin-Rote DP.
+    Standard binary Huffman coding (equivalent to equal letter costs w0 = w1 = 1).
+    Used as the baseline reference against Golin-Rote DP.
     """
     items = [(sym, int(cnt)) for sym, cnt in freq_map.items() if cnt > 0]
     n = len(items)
@@ -140,8 +140,8 @@ def build_huffman_codebook(freq_map: Dict[Any, int]) -> CodebookResult:
 
 def _shannon_fano_kraft_ub(p: Sequence[float], a: int, b: int, rho: float) -> Tuple[List[str], float]:
     """
-    Rask O(n log n) øvre grense via Kraft-splitt (rho^(-a) : rho^(-b)) for sorterte sannsynligheter p.
-    Gir et gyldig prefiksfritt fullstendig binærtre for stram beskjæring i Golin-Rote DP.
+    Fast O(n log n) upper bound via Kraft split (rho^(-a) : rho^(-b)) on sorted probabilities p.
+    Produces a valid prefix-free full binary tree for tight pruning in Golin-Rote DP.
     """
     n = len(p)
     if n == 0:
@@ -197,9 +197,8 @@ def _golin_rote_beam_dp(
     beam_width: int = 450,
 ) -> Tuple[List[str], float]:
     """
-    Nivå-for-nivå Golin-Rote DP med strålebeskjæring (beam pruning) guidet av
-    Kraft-Gibbs-heuristikken. Brukes kun som rask høypresisjons-fallback dersom
-    eksakt DP overstiger max_states ved svært store (n, b).
+    Level-by-level Golin-Rote DP with beam pruning guided by the Kraft-Gibbs heuristic.
+    Used only as a fast high-precision fallback if exact DP exceeds max_states for very large (n, b).
     """
     n = len(p)
     W = [0.0] * (n + 1)
@@ -321,18 +320,9 @@ def build_golin_rote_codebook(
     force_dp_when_equal: bool = False,
 ) -> CodebookResult:
     """
-    Konstruerer en optimal prefiksfri binærkode for ulike bokstavkostnader (w0 for '0', w1 for '1')
-    ved hjelp av Golin-Rote (1998) dynamisk programmering på nivå-avkuttings-DAG-en.
-
-    Tilstand i Golin-Rote DAG:
-        (m, (l_0, l_1, ..., l_{b-1}))
-        der m = antall løvnoder ferdigplassert på dyp < L,
-        og l_j = antall åpne noder som ankommer på dyp L + j (for 0 <= j < b).
-
-    Overgang ved nivå L:
-        Velg e ekspansjoner blant l_0 åpne noder (q = l_0 - e blir løvnoder),
-        hver ekspansjon produserer barn på dyp L + a og L + b.
-        Stegkostnad ved å flytte snittlinjen L -> L + 1 er W(m + q) = sum(p_{m+q+1..n}).
+    Construct an optimal prefix-free binary code for unequal letter costs (w0 for '0', w1 for '1')
+    using Golin-Rote (1998) dynamic programming over the level-truncation DAG, accelerated by
+    the provably admissible Kraft-Gibbs A* heuristic.
     """
     items = [(sym, int(cnt)) for sym, cnt in freq_map.items() if cnt > 0]
     n = len(items)
@@ -500,7 +490,7 @@ def build_golin_rote_codebook(
                 parent[new_state] = (state, q, e)
                 heapq.heappush(pq, (new_g + h_val, new_g, new_state))
 
-    algo_name = "Golin-Rote DP (eksakt)"
+    algo_name = "Golin-Rote DP (exact)"
     if exact and goal in parent:
         steps: List[Tuple[int, int]] = []
         cur = goal
@@ -555,12 +545,12 @@ def build_golin_rote_codebook(
 
 
 def encode_symbols(symbols: Iterable[Any], codebook: Dict[Any, str]) -> str:
-    """Koder en symbolsekvens til en binær bitstreng ved bruk av prefiksfri kodebok."""
+    """Encode a symbol sequence into a binary bitstring using a prefix-free codebook."""
     return "".join(codebook[s] for s in symbols)
 
 
 def decode_symbols(bitstream: str, decode_tree: Dict[str, Any], count: int | None = None) -> List[Any]:
-    """Dekoder en binær bitstreng tilbake til nøyaktig opprinnelig symbolsekvens."""
+    """Decode a binary bitstring back into the exact original symbol sequence."""
     out: List[Any] = []
     if not bitstream or not decode_tree:
         return out

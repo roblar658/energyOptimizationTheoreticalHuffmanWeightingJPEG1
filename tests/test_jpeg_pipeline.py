@@ -1,4 +1,4 @@
-"""Enhetstester for standard JPEG-1 pipeline med Golin-Rote DP og innebygde testbilder."""
+"""Unit tests for the standard JPEG-1 pipeline with Golin-Rote DP and bundled test photos."""
 
 import unittest
 
@@ -18,7 +18,7 @@ class TestJpegPipeline(unittest.TestCase):
                 res = compress_and_decompress_jpeg_golin_rote(
                     rgb_image=img, w0=w0, w1=w1, quality=75, color_mode="YCbCr 4:2:0"
                 )
-                self.assertTrue(res.exact_entropy_roundtrip, f"Roundtrip feilet for {spec.name}, ({w0},{w1})")
+                self.assertTrue(res.exact_entropy_roundtrip, f"Roundtrip failed for {spec.name}, ({w0},{w1})")
                 self.assertEqual(res.reconstructed_rgb.shape, img.shape)
                 self.assertGreater(res.compression_ratio, 5.0)
                 self.assertGreater(res.psnr_db, 28.0)
